@@ -1,0 +1,50 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{yml,yaml,json,xml,csproj,props,targets,slnx}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.cs]
+# Usings outside the namespace, System first, as the rest of the solution is written.
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+csharp_style_namespace_declarations = file_scoped:warning
+
+csharp_style_var_for_built_in_types = true:silent
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:warning
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+
+# Everything in the solution is invariant-formatted on purpose: generated YAML, request
+# bodies and log lines must not change shape with the machine's locale.
+dotnet_diagnostic.CA1305.severity = warning
+
+[tests/**/*.cs]
+# xUnit names read as sentences; underscores are the convention, not a lapse.
+dotnet_diagnostic.CA1707.severity = none
+
+# Test doubles are deliberately minimal and often do not use instance state.
+dotnet_diagnostic.CA1822.severity = none
+
+# Assertions frequently want the LINQ form for clarity over the indexer.
+dotnet_diagnostic.CA1826.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+[src/NasCertificate.App/ViewModels/*.cs]
+# Data-binding targets must be instance members even when they return a constant,
+# so "could be static" is not actionable here.
+dotnet_diagnostic.CA1822.severity = none

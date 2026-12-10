@@ -1,0 +1,23 @@
+<Application x:Class="NasCertificate.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:NasCertificate.App.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Tokens.xaml" />
+                <ResourceDictionary Source="Themes/Typography.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:StepStateToBrushConverter x:Key="StateBrush" />
+            <converters:StepStateToGlyphConverter x:Key="StateGlyph" />
+            <converters:LogLevelToBrushConverter x:Key="LevelBrush" />
+            <converters:LogLevelToWordConverter x:Key="LevelWord" />
+            <converters:DiagramLevelToBrushConverter x:Key="DiagramBrush" />
+            <converters:VisibleWhenConverter x:Key="VisibleWhen" />
+            <converters:TimeOfDayConverter x:Key="TimeOfDay" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

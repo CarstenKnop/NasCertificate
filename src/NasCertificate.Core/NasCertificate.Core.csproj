@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NasCertificate.Core</RootNamespace>
+    <Description>UI-free logic: DSM and Cloudflare clients, the root shell on the NAS and its scripts, name and trust rules, and the eight wizard steps.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SSH.NET" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="NasCertificate.Core.Tests" />
+  </ItemGroup>
+
+</Project>

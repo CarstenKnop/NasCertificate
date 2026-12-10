@@ -1,0 +1,28 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Never commit anything local or secret. The application keeps all of its state
+# under %LOCALAPPDATA%\NasCertificate, outside this tree; these patterns are a second
+# line of defence in case a copy ever lands here.
+*.local.json
+*.secrets.json
+appsettings.*.json
+settings.json
+signin.bin
+*.log
+*.pfx
+*.pem
+*.key
+.env
+.env.*

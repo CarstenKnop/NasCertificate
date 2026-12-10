@@ -1,0 +1,440 @@
+<!--
+    What each step adds below its explanation. The template is picked by the type of the
+    step's view model; steps that need nothing from the person use the empty base template.
+-->
+<ResourceDictionary x:Class="NasCertificate.App.Views.StepViews"
+                    x:ClassModifier="internal"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:NasCertificate.App.ViewModels"
+                    xmlns:wizard="clr-namespace:NasCertificate.Core.Wizard;assembly=NasCertificate.Core">
+
+    <Style x:Key="Field.Label" TargetType="TextBlock" BasedOn="{StaticResource Text.Label}">
+        <Setter Property="Margin" Value="0,20,0,7" />
+    </Style>
+
+    <Style x:Key="Field.Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+        <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+
+    <Style x:Key="Feedback" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
+    </Style>
+
+    <Style x:Key="Numbered" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="Margin" Value="0,5,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Ink}" />
+    </Style>
+
+    <!-- A list of plain sentences, one below the other. -->
+    <DataTemplate x:Key="Line.Numbered">
+        <TextBlock Style="{StaticResource Numbered}" Text="{Binding}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="Line.Bullet">
+        <Grid Margin="0,5,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="22" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Glyph}"
+                       FontSize="9"
+                       HorizontalAlignment="Left"
+                       Margin="2,5,0,0"
+                       VerticalAlignment="Top"
+                       Text="&#xEA3B;"
+                       Foreground="{DynamicResource Brush.Accent}" />
+            <TextBlock Grid.Column="1"
+                       Style="{StaticResource Text.Body}"
+                       Foreground="{DynamicResource Brush.Ink}"
+                       Text="{Binding}" />
+        </Grid>
+    </DataTemplate>
+
+    <!-- ===================== Steps without inputs ===================== -->
+    <DataTemplate DataType="{x:Type vm:StepViewModel}" />
+
+    <!-- ===================== 1. Connect ===================== -->
+    <DataTemplate DataType="{x:Type vm:ConnectStepViewModel}">
+        <StackPanel>
+            <Border Style="{StaticResource Card.Inset}"
+                    Margin="0,16,0,0"
+                    Visibility="{Binding ConnectionSummary, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Label}" Text="CONNECTED TO" />
+                    <TextBlock Style="{StaticResource Text.Body}"
+                               Margin="0,4,0,0"
+                               Foreground="{DynamicResource Brush.Ink}"
+                               Text="{Binding ConnectionSummary}" />
+                </StackPanel>
+            </Border>
+
+            <!-- The NAS presents another certificate than the one remembered. -->
+            <Border Margin="0,16,0,0"
+                    Padding="14,10"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource Radius.Control}"
+                    Background="{DynamicResource Brush.WarningWash}"
+                    BorderBrush="{DynamicResource Brush.Warning}"
+                    Visibility="{Binding ShowChangedCertificate, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Label}"
+                               Foreground="{DynamicResource Brush.InkSecondary}"
+                               Text="THE CERTIFICATE OF THE NAS HAS CHANGED" />
+                    <TextBlock Style="{StaticResource Text.Body}"
+                               Margin="0,4,0,0"
+                               Foreground="{DynamicResource Brush.Ink}"
+                               Text="{Binding ChangedCertificateText}" />
+                    <TextBlock Style="{StaticResource Text.Caption}"
+                               Margin="0,6,0,0"
+                               Text="You can compare the fingerprint in DSM: Control Panel, Security, Certificate. Trust it only if you know why it changed." />
+                    <Button Style="{StaticResource Button.Secondary}"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left"
+                            Content="Trust this certificate"
+                            Command="{Binding TrustCertificateCommand}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Field.Label}" Text="ADDRESS OF THE NAS ON YOUR HOME NETWORK" />
+            <TextBox Style="{StaticResource Input}"
+                     Width="380"
+                     HorizontalAlignment="Left"
+                     Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding IsIdle}"
+                     AutomationProperties.Name="Address of the NAS" />
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="The IP address or name you use for DSM in your browser at home, for example 192.0.2.10. Port 5001 is assumed; add :port if DSM uses another HTTPS port." />
+
+            <TextBlock Style="{StaticResource Field.Label}" Text="DSM ADMINISTRATOR" />
+            <TextBox Style="{StaticResource Input}"
+                     Width="380"
+                     HorizontalAlignment="Left"
+                     Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}"
+                     IsEnabled="{Binding IsIdle}"
+                     AutomationProperties.Name="Name of a DSM administrator account" />
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="An account from the administrators group. Only such an account may change certificates and use SSH." />
+
+            <TextBlock Style="{StaticResource Field.Label}" Text="PASSWORD" />
+            <PasswordBox x:Name="PasswordBox"
+                         Style="{StaticResource Input.Secret}"
+                         Width="380"
+                         HorizontalAlignment="Left"
+                         IsEnabled="{Binding IsIdle}"
+                         KeyDown="OnPasswordKeyDown"
+                         AutomationProperties.Name="Password of the DSM account" />
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="Held in memory until the last step. Never written to a file, never logged." />
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="The password you typed earlier is still in memory - leave the field empty to use it again."
+                       Visibility="{Binding HasPassword, Converter={StaticResource VisibleWhen}}" />
+
+            <StackPanel Visibility="{Binding ShowCode, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Field.Label}" Text="SIX-DIGIT CODE FROM YOUR AUTHENTICATOR APP" />
+                <TextBox Style="{StaticResource Input}"
+                         Width="150"
+                         MaxLength="8"
+                         HorizontalAlignment="Left"
+                         FontFamily="{StaticResource Font.Mono}"
+                         FontSize="20"
+                         Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsIdle}"
+                         AutomationProperties.Name="Six-digit code" />
+                <TextBlock Style="{StaticResource Field.Hint}"
+                           Text="This account has two-factor sign-in. Type the password again together with the code the app shows right now." />
+            </StackPanel>
+
+            <Button Style="{StaticResource Button.Primary}"
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Left"
+                    Padding="22,10"
+                    Content="Sign in"
+                    Tag="{Binding ElementName=PasswordBox}"
+                    IsEnabled="{Binding IsIdle}"
+                    Click="OnSignIn" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ===================== 2. Home name ===================== -->
+    <DataTemplate DataType="{x:Type vm:NameStepViewModel}">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Field.Label}" Text="HOME NAME" />
+            <StackPanel Orientation="Horizontal">
+                <TextBox Style="{StaticResource Input}"
+                         Width="380"
+                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{Binding IsIdle}"
+                         AutomationProperties.Name="Home name">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding CheckCommand}" />
+                    </TextBox.InputBindings>
+                </TextBox>
+                <Button Style="{StaticResource Button.Primary}"
+                        Margin="10,0,0,0"
+                        Content="Check this name"
+                        Command="{Binding CheckCommand}"
+                        Visibility="{Binding ShowCheck, Converter={StaticResource VisibleWhen}}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="A new name below a domain in your Cloudflare account, for example nas-lan.example.com. Not a name you already use for something else." />
+
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding DomainText, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Glyph}"
+                           FontSize="13"
+                           Margin="0,0,8,0"
+                           Text="&#xE73E;"
+                           Foreground="{DynamicResource Brush.Good}" />
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Foreground="{DynamicResource Brush.Ink}"
+                           Text="{Binding DomainText}" />
+            </StackPanel>
+
+            <!-- The plan, shown before anything is changed. -->
+            <StackPanel Visibility="{Binding ShowApprove, Converter={StaticResource VisibleWhen}}">
+                <Border Style="{StaticResource Card.Inset}" Margin="0,16,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Section}" Text="What happens when you press Start" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Margin="0,3,0,6"
+                                   Text="Nothing has been changed so far. Every change is listed again at the end, together with how to undo it." />
+                        <ItemsControl ItemsSource="{Binding Plan}"
+                                      ItemTemplate="{StaticResource Line.Bullet}"
+                                      Focusable="False" />
+                    </StackPanel>
+                </Border>
+
+                <Button Style="{StaticResource Button.Primary}"
+                        Margin="0,16,0,0"
+                        HorizontalAlignment="Left"
+                        Padding="22,10"
+                        Content="Start the setup"
+                        Command="{Binding ApproveCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ===================== 3 and 5. The Cloudflare token ===================== -->
+    <DataTemplate DataType="{x:Type vm:TokenStepViewModel}">
+        <StackPanel Visibility="{Binding ShowToken, Converter={StaticResource VisibleWhen}}">
+            <Border Style="{StaticResource Card.Inset}" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="Create the token at Cloudflare (about a minute)" />
+                    <ItemsControl ItemsSource="{Binding TokenSteps}"
+                                  ItemTemplate="{StaticResource Line.Numbered}"
+                                  Margin="0,3,0,0"
+                                  Focusable="False" />
+                    <Button Style="{StaticResource Button.Secondary}"
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Left"
+                            Content="Open Cloudflare's token page"
+                            Command="{Binding OpenTokenPageCommand}" />
+                    <TextBlock Style="{StaticResource Field.Hint}"
+                               Text="Already have the token from an earlier run? Paste the same one - or create a new one and delete the old one at Cloudflare." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Field.Label}" Text="CLOUDFLARE API TOKEN" />
+            <PasswordBox x:Name="TokenBox"
+                         Style="{StaticResource Input.Secret}"
+                         Width="460"
+                         HorizontalAlignment="Left"
+                         KeyDown="OnTokenKeyDown"
+                         AutomationProperties.Name="Cloudflare API token" />
+            <TextBlock Style="{StaticResource Field.Hint}"
+                       Text="Used from this PC to create the DNS record, then handed to the NAS for renewals and forgotten here. Never written to a file on this PC, never logged." />
+
+            <StackPanel Visibility="{Binding ShowZoneId, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Field.Label}" Text="ZONE ID OF YOUR DOMAIN" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBox Style="{StaticResource Input}"
+                             Width="380"
+                             FontFamily="{StaticResource Font.Mono}"
+                             Text="{Binding ZoneId, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="Zone ID" />
+                    <Button Style="{StaticResource Button.Ghost}"
+                            Margin="10,0,0,0"
+                            Content="Open the domain's overview page"
+                            Command="{Binding OpenZonePageCommand}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Field.Hint}"
+                           Text="32 letters and digits. In the Cloudflare dashboard open your domain; the Zone ID is on the Overview page, at the bottom right under &quot;API&quot;. It is an identifier, not a secret." />
+            </StackPanel>
+
+            <Button Style="{StaticResource Button.Primary}"
+                    Margin="0,18,0,0"
+                    HorizontalAlignment="Left"
+                    Padding="22,10"
+                    Content="Use this token"
+                    Tag="{Binding ElementName=TokenBox}"
+                    IsEnabled="{Binding IsIdle}"
+                    Click="OnUseToken" />
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ===================== 7. Renewal ===================== -->
+    <DataTemplate DataType="{x:Type vm:RenewalStepViewModel}">
+        <StackPanel>
+            <!-- DSM would not take the task from the wizard: the way by hand. -->
+            <Border Style="{StaticResource Card.Inset}"
+                    Margin="0,18,0,0"
+                    Visibility="{Binding ShowManual, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Section}" Text="Create the task in DSM yourself (about two minutes)" />
+                    <ItemsControl ItemsSource="{Binding ManualSteps}"
+                                  ItemTemplate="{StaticResource Line.Numbered}"
+                                  Margin="0,3,0,10"
+                                  Focusable="False" />
+                    <TextBox Style="{StaticResource Input.Code}"
+                             Text="{Binding TaskScript, Mode=OneWay}"
+                             AutomationProperties.Name="Script of the scheduled task" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource Button.Secondary}"
+                                Content="Copy the script"
+                                Command="{Binding CopyScriptCommand}" />
+                        <TextBlock Style="{StaticResource Text.Caption}"
+                                   Margin="12,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding CopyFeedback}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Optional: the whole renewal, for real, today. -->
+            <Expander Style="{StaticResource Disclosure}"
+                      Margin="0,18,0,0"
+                      Header="Optional: prove it with a real renewal now"
+                      Visibility="{Binding ShowRealRenewal, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Body}"
+                               Text="The test run shows that the task starts and that the NAS can check with Let's Encrypt. A real renewal goes one step further: the NAS fetches a brand-new certificate and hands it to DSM, exactly as it will do by itself when the time comes. Let's Encrypt allows five certificates per name per week, so there is no need to do this more than once. After the wizard has finished you will be asked to sign in again." />
+                    <Button Style="{StaticResource Button.Secondary}"
+                            Margin="0,10,0,0"
+                            HorizontalAlignment="Left"
+                            Content="Renew for real now"
+                            Command="{Binding RenewForRealCommand}" />
+                </StackPanel>
+            </Expander>
+
+            <StackPanel Orientation="Horizontal"
+                        Margin="0,12,0,0"
+                        Visibility="{Binding RealRenewalResult, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Glyph}"
+                           FontSize="13"
+                           Margin="0,0,8,0"
+                           Text="&#xE73E;"
+                           Foreground="{DynamicResource Brush.Good}" />
+                <TextBlock Style="{StaticResource Text.Body}"
+                           Foreground="{DynamicResource Brush.Ink}"
+                           Text="{Binding RealRenewalResult}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ===================== 8. Finish ===================== -->
+    <DataTemplate DataType="{x:Type vm:FinishStepViewModel}">
+        <StackPanel>
+            <StackPanel Margin="0,18,0,0" Visibility="{Binding ShowResult, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Text.Label}" Text="YOUR NAS AT HOME, WITH A TRUSTED CERTIFICATE" />
+                <TextBox Style="{StaticResource Input.Code}"
+                         Margin="0,6,0,0"
+                         FontSize="16"
+                         AcceptsReturn="False"
+                         Foreground="{DynamicResource Brush.Ink}"
+                         Text="{Binding HomeUrl, Mode=OneWay}"
+                         AutomationProperties.Name="Address of DSM at home" />
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Style="{StaticResource Button.Primary}"
+                            Margin="0,0,10,0"
+                            Content="Open DSM in the browser"
+                            Command="{Binding OpenHomeCommand}" />
+                    <Button Style="{StaticResource Button.Secondary}"
+                            Content="Copy the address"
+                            Command="{Binding CopyHomeCommand}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Field.Hint}"
+                           Text="{Binding CopyFeedback}"
+                           Visibility="{Binding CopyFeedback, Converter={StaticResource VisibleWhen}}" />
+
+                <ItemsControl ItemsSource="{Binding Facts}"
+                              ItemTemplate="{StaticResource Line.Bullet}"
+                              Margin="0,12,0,0"
+                              Focusable="False" />
+            </StackPanel>
+
+            <!-- What is left to do. -->
+            <Border Margin="0,18,0,0"
+                    Padding="14,10"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource Radius.Control}"
+                    Background="{DynamicResource Brush.WarningWash}"
+                    BorderBrush="{DynamicResource Brush.Warning}"
+                    Visibility="{Binding HasReminders, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Label}"
+                               Foreground="{DynamicResource Brush.InkSecondary}"
+                               Text="PLEASE NOTE" />
+                    <ItemsControl ItemsSource="{Binding Reminders}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Text.Body}"
+                                           Margin="0,5,0,0"
+                                           Foreground="{DynamicResource Brush.Ink}"
+                                           Text="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- What this run changed. -->
+            <StackPanel Margin="0,20,0,0" Visibility="{Binding HasChanges, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Style="{StaticResource Text.Label}" Margin="0,0,0,8" Text="WHAT THIS RUN CHANGED" />
+                <Border Style="{StaticResource Card.Inset}" Padding="14,6">
+                    <ItemsControl ItemsSource="{Binding Changes}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type wizard:ChangeRecord}">
+                                <StackPanel Margin="0,7">
+                                    <TextBlock Style="{StaticResource Text.Body}"
+                                               Foreground="{DynamicResource Brush.Ink}"
+                                               Text="{Binding What}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}">
+                                        <Run Text="Undo: " /><Run Text="{Binding Undo, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Border>
+            </StackPanel>
+
+            <!-- The whole way back, whenever it is wanted. -->
+            <Expander Style="{StaticResource Disclosure}"
+                      Margin="0,18,0,0"
+                      Header="How to undo everything, should you ever want to"
+                      Visibility="{Binding HasUndo, Converter={StaticResource VisibleWhen}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Caption}"
+                               Text="In this order. Nothing here is needed for normal use; it is the complete list of what the set-up put in place." />
+                    <ItemsControl ItemsSource="{Binding Undo}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type wizard:UndoItem}">
+                                <StackPanel Margin="0,9,0,0">
+                                    <TextBlock Style="{StaticResource Text.Body}"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Brush.Ink}"
+                                               Text="{Binding What}" />
+                                    <TextBlock Style="{StaticResource Text.Body}" Text="{Binding How}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </DataTemplate>
+
+</ResourceDictionary>

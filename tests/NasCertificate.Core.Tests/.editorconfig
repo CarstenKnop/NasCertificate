@@ -1,0 +1,8 @@
+# Additions for this project only; everything else comes from the file at the root.
+
+[*.cs]
+# A test class lives for one test; the fakes it holds have nothing that needs releasing.
+dotnet_diagnostic.CA1001.severity = none
+
+# Expected values are written at the place where they are compared, arrays included.
+dotnet_diagnostic.CA1861.severity = none

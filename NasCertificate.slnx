@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NasCertificate.App/NasCertificate.App.csproj" />
+    <Project Path="src/NasCertificate.Core/NasCertificate.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NasCertificate.Core.Tests/NasCertificate.Core.Tests.csproj" />
+  </Folder>
+</Solution>
